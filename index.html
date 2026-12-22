@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<link rel="manifest" href="manifest.json">
+<title>My Finance</title>
+<style>
+:root{--green:#087f5b;--green2:#e8f5ef;--gold:#c69b35;--ink:#17231e;--muted:#66736c;--line:#e4ebe7;--bg:#f6faf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px max(16px,calc((100% - 920px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green);font-size:20px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#087f5b,#07553f);color:#f6d77c;display:grid;place-items:center;font-size:22px}
+main{max-width:920px;margin:22px auto;padding:0 14px}.panel,.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #0a49300a}
+h1,h2,h3,p{margin-top:0}h2{font-size:18px;margin-bottom:12px}h3{font-size:15px;margin-bottom:8px}
+.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{background:var(--green2);border-radius:13px;padding:13px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:19px;display:block;margin-top:5px;overflow-wrap:anywhere}
+input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid #d6e1db;border-radius:10px;background:#fff;margin:5px 0 11px;color:var(--ink)}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}button.secondary{background:#edf4f0;color:var(--green)}button.gold{background:#f5edda;color:#765715}button.danger{background:#fff0ef;color:#a52a20}button:disabled{opacity:.55}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap}.tabs button.active{background:#07553f}.hidden{display:none!important}
+.record{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.record:last-child{border:0}.amount.income{color:#087f5b}.amount.expense{color:#b54735}.smallbtn{padding:7px 9px;font-size:12px}
+#notice{padding:10px;border-radius:10px;background:#fff7df;color:#725719;margin-bottom:12px;display:none}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header{padding:12px 14px}.stat strong{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">₨</div><span>My Finance</span></div><div class="row"><select id="language" aria-label="Language" style="width:auto;margin:0;padding:8px"><option value="si">සිංහල</option><option value="en">English</option><option value="ta">தமிழ்</option></select><button id="logout" class="secondary hidden">Logout</button></div></header>
+<main>
+<div id="notice"></div>
+<section id="auth" class="panel">
+<h1 id="welcome">My Finance වෙත සාදරයෙන් පිළිගනිමු</h1>
+<p class="muted" id="authHint">ඔබගේ මුදල් ආරක්ෂිතව කළමනාකරණය කරන්න.</p>
+<div class="grid">
+<div><label id="emailLabel">Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+<div><label id="passwordLabel">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+</div>
+<div class="row"><button id="signup">Create account</button><button id="signin" class="secondary">Sign in</button><button id="google" class="gold">Google</button></div>
+<div class="row" style="margin-top:8px"><button id="forgot" class="secondary smallbtn">Forgot password?</button></div>
+<p class="muted" id="authNote">ගිණුමක් සාදා හෝ ඔබගේ ගිණුමට පිවිසෙන්න.</p>
+</section>
+
+<section id="app" class="hidden">
+<div class="panel">
+<div class="row between"><div><h2 id="dashboardTitle">Dashboard</h2><div class="muted" id="signedIn"></div></div><button id="addOpen">+ Add record</button></div>
+<div class="stats">
+<div class="stat"><small id="incomeText">Income</small><strong id="incomeTotal">0.00</strong></div>
+<div class="stat"><small id="expenseText">Expenses</small><strong id="expenseTotal">0.00</strong></div>
+<div class="stat"><small id="balanceText">Balance</small><strong id="balanceTotal">0.00</strong></div>
+</div>
+</div>
+<div class="tabs">
+<button class="active" data-tab="records" id="tabRecords">Records</button>
+<button class="secondary" data-tab="budget" id="tabBudget">Budget & Savings</button>
+<button class="secondary" data-tab="reports" id="tabReports">Reports</button>
+<button class="secondary" data-tab="bin" id="tabBin">Recycle Bin</button>
+<button class="secondary" data-tab="settings" id="tabSettings">Settings</button>
+</div>
+<section id="records" class="panel">
+<h2 id="recordsTitle">Income & Expenses</h2>
+<div class="grid">
+<div><label id="typeLabel">Type</label><select id="type"><option value="income">Income</option><option value="expense">Expense</option><option value="investment">Investment</option><option value="loan">Loan / Debt</option></select></div>
+<div><label id="categoryLabel">Category</label><input id="category" placeholder="Salary, food, travel..."></div>
+<div><label id="amountLabel">Amount</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal"></div>
+<div><label id="dateLabel">Date</label><input id="date" type="date"></div>
+</div>
+<label id="noteLabel">Note</label><input id="note" placeholder="Optional note">
+<div class="row"><button id="saveRecord">Save record</button><button id="cancelEdit" class="secondary hidden">Cancel edit</button></div>
+<div id="recordList" style="margin-top:12px"></div>
+</section>
+<section id="budget" class="panel hidden">
+<h2 id="budgetTitle">Budget & Savings</h2>
+<div class="grid">
+<div><label id="budgetLabel">Monthly budget</label><input id="budgetAmount" type="number" min="0" step="0.01"></div>
+<div><label id="savingLabel">Savings goal</label><input id="savingAmount" type="number" min="0" step="0.01"></div>
+</div>
+<button id="saveGoals">Save goals</button>
+<p class="muted" id="goalStatus"></p>
+</section>
+<section id="reports" class="panel hidden"><h2 id="reportsTitle">Reports</h2><p id="reportSummary"></p><p class="muted" id="reportHint">Totals are calculated from your saved records.</p></section>
+<section id="bin" class="panel hidden"><h2 id="binTitle">Recycle Bin</h2><div id="binList"></div><button id="emptyBin" class="danger">Empty bin</button></section>
+<section id="settings" class="panel hidden"><h2 id="settingsTitle">Settings</h2><p id="securityInfo">Your records are stored under your signed-in account. PIN / biometric locking can be added after the web app is deployed and tested on your phone.</p><button id="refresh" class="secondary">Refresh data</button></section>
+</section>
+<p class="muted" style="text-align:center;margin:25px 0">My Finance • Your money, clearly managed</p>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, setDoc, getDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyAXGiFESh99Vv7NjWj3N3c4TTNvgdnZ6Mk",
+ authDomain:"my-finance-2824b.firebaseapp.com",
+ projectId:"my-finance-2824b",
+ storageBucket:"my-finance-2824b.firebasestorage.app",
+ messagingSenderId:"59130383487",
+ appId:"1:59130383487:web:3fe29bf0396e331e75834a",
+ measurementId:"G-VY1B197TMG"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const words={
+si:{welcome:"My Finance වෙත සාදරයෙන් පිළිගනිමු",hint:"ඔබගේ මුදල් ආරක්ෂිතව කළමනාකරණය කරන්න.",email:"විද්‍යුත් තැපෑල",password:"මුරපදය",signup:"ගිණුමක් සාදන්න",signin:"පිවිසෙන්න",google:"Google මඟින්",forgot:"මුරපදය අමතකද?",authnote:"ගිණුමක් සාදා හෝ ඔබගේ ගිණුමට පිවිසෙන්න.",logout:"ඉවත් වන්න",dashboard:"සාරාංශය",income:"ආදායම්",expenses:"වියදම්",balance:"ශේෂය",add:"+ වාර්තාවක් එක් කරන්න",records:"වාර්තා",budget:"අයවැය සහ ඉතිරිකිරීම්",reports:"වාර්තා විශ්ලේෂණය",bin:"මකා දැමූ දෑ",settings:"සැකසුම්",recordstitle:"ආදායම් සහ වියදම්",type:"වර්ගය",category:"කාණ්ඩය",amount:"මුදල",date:"දිනය",note:"සටහන",save:"සුරකින්න",cancel:"අවලංගු කරන්න",budgetlabel:"මාසික අයවැය",savinglabel:"ඉතිරි කිරීමේ ඉලක්කය",savegoals:"ඉලක්ක සුරකින්න",empty:"මකා දැමූ වාර්තා නැත",security:"ඔබගේ වාර්තා ඔබගේ ගිණුම යටතේ සුරැකේ. PIN / ඇඟිලි සලකුණු ආරක්ෂාව දුරකථනයේ පරීක්ෂා කිරීමෙන් පසු එක් කළ හැක.",refresh:"දත්ත නැවත ලබාගන්න",restore:"ආපසු ගන්න",delete:"ස්ථිරව මකන්න",emptybin:"කුණු බඳුන හිස් කරන්න",saved:"සුරකින ලදී.",err:"දෝෂයක්: ",noRecords:"තවම වාර්තා නැත.",reportHint:"එකතුව ඔබගේ සුරැකි වාර්තාවලින් ගණනය වේ."},
+en:{welcome:"Welcome to My Finance",hint:"Manage your money with clarity.",email:"Email",password:"Password",signup:"Create account",signin:"Sign in",google:"Continue with Google",forgot:"Forgot password?",authnote:"Create an account or sign in.",logout:"Logout",dashboard:"Dashboard",income:"Income",expenses:"Expenses",balance:"Balance",add:"+ Add record",records:"Records",budget:"Budget & Savings",reports:"Reports",bin:"Recycle Bin",settings:"Settings",recordstitle:"Income & Expenses",type:"Type",category:"Category",amount:"Amount",date:"Date",note:"Note",save:"Save record",cancel:"Cancel",budgetlabel:"Monthly budget",savinglabel:"Savings goal",savegoals:"Save goals",empty:"No deleted records.",security:"Your records are stored under your account. PIN / biometric locking can be added after testing on your phone.",refresh:"Refresh data",restore:"Restore",delete:"Delete permanently",emptybin:"Empty bin",saved:"Saved.",err:"Error: ",noRecords:"No records yet.",reportHint:"Totals are calculated from your saved records."},
+ta:{welcome:"My Finance-க்கு வரவேற்கிறோம்",hint:"உங்கள் பணத்தை தெளிவாக நிர்வகிக்கவும்.",email:"மின்னஞ்சல்",password:"கடவுச்சொல்",signup:"கணக்கை உருவாக்கு",signin:"உள்நுழை",google:"Google மூலம் தொடர்க",forgot:"கடவுச்சொல் மறந்துவிட்டதா?",authnote:"கணக்கை உருவாக்கவும் அல்லது உள்நுழையவும்.",logout:"வெளியேறு",dashboard:"சுருக்கம்",income:"வருமானம்",expenses:"செலவுகள்",balance:"இருப்பு",add:"+ பதிவைச் சேர்",records:"பதிவுகள்",budget:"பட்ஜெட் மற்றும் சேமிப்பு",reports:"அறிக்கைகள்",bin:"மறுசுழற்சி தொட்டி",settings:"அமைப்புகள்",recordstitle:"வருமானம் மற்றும் செலவுகள்",type:"வகை",category:"பிரிவு",amount:"தொகை",date:"தேதி",note:"குறிப்பு",save:"பதிவைச் சேமி",cancel:"ரத்து",budgetlabel:"மாதாந்திர பட்ஜெட்",savinglabel:"சேமிப்பு இலக்கு",savegoals:"இலக்குகளைச் சேமி",empty:"நீக்கப்பட்ட பதிவுகள் இல்லை.",security:"உங்கள் பதிவுகள் உங்கள் கணக்கின் கீழ் சேமிக்கப்படும். தொலைபேசியில் சோதித்த பிறகு PIN / பயோமெட்ரிக் பூட்டு சேர்க்கலாம்.",refresh:"தரவைப் புதுப்பி",restore:"மீட்டமை",delete:"நிரந்தரமாக நீக்கு",emptybin:"தொட்டியை காலி செய்",saved:"சேமிக்கப்பட்டது.",err:"பிழை: ",noRecords:"இன்னும் பதிவுகள் இல்லை.",reportHint:"மொத்தம் சேமிக்கப்பட்ட பதிவுகளிலிருந்து கணக்கிடப்படுகிறது."}
+};
+let lang="si", currentUser=null, records=[], editingId=null, goals={budget:0,savings:0};
+const tr=k=>words[lang][k]||words.en[k]||k;
+function msg(s){$("notice").textContent=s;$("notice").style.display="block";setTimeout(()=>$("notice").style.display="none",6000)}
+function applyLanguage(){const map={welcome:"welcome",authHint:"hint",emailLabel:"email",passwordLabel:"password",signup:"signup",signin:"signin",google:"google",forgot:"forgot",authNote:"authnote",logout:"logout",dashboardTitle:"dashboard",incomeText:"income",expenseText:"expenses",balanceText:"balance",addOpen:"add",tabRecords:"records",tabBudget:"budget",tabReports:"reports",tabBin:"bin",tabSettings:"settings",recordsTitle:"recordstitle",typeLabel:"type",categoryLabel:"category",amountLabel:"amount",dateLabel:"date",noteLabel:"note",saveRecord:"save",cancelEdit:"cancel",budgetTitle:"budget",budgetLabel:"budgetlabel",savingLabel:"savinglabel",saveGoals:"savegoals",reportsTitle:"reports",binTitle:"bin",settingsTitle:"settings",securityInfo:"security",refresh:"refresh",emptyBin:"emptybin"};for(const [id,k] of Object.entries(map))$(id).textContent=tr(k);$("category").placeholder=lang==="si"?"වැටුප්, ආහාර, ගමන්...":"Salary, food, travel...";render()}
+$("language").addEventListener("change",e=>{lang=e.target.value;applyLanguage()});
+function userCol(name){return collection(db,"users",currentUser.uid,name)}
+async function loadAll(){if(!currentUser)return;const snap=await getDocs(userCol("records"));records=snap.docs.map(d=>({id:d.id,...d.data()}));const gs=await getDoc(doc(db,"users",currentUser.uid,"settings","goals"));goals=gs.exists()?gs.data():{budget:0,savings:0};$("budgetAmount").value=goals.budget||"";$("savingAmount").value=goals.savings||"";render()}
+function money(n){return new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0)}
+function render(){const active=records.filter(r=>!r.deleted);const inc=active.filter(r=>r.type==="income").reduce((a,r)=>a+Number(r.amount||0),0);const exp=active.filter(r=>["expense","investment","loan"].includes(r.type)).reduce((a,r)=>a+Number(r.amount||0),0);$("incomeTotal").textContent=money(inc);$("expenseTotal").textContent=money(exp);$("balanceTotal").textContent=money(inc-exp);$("recordList").innerHTML="";const list=active.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));if(!list.length)$("recordList").textContent=tr("noRecords");for(const r of list){const el=document.createElement("div");el.className="record";const left=document.createElement("div");left.innerHTML=`<strong>${esc(r.category||r.type)}</strong><div class="muted">${esc(r.date||"")} ${r.note?"• "+esc(r.note):""}</div>`;const right=document.createElement("div");right.style.textAlign="right";right.innerHTML=`<strong class="amount ${r.type==="income"?"income":"expense"}">${r.type==="income"?"+":"−"} ${money(r.amount)}</strong><div class="row" style="justify-content:flex-end;margin-top:5px"><button class="secondary smallbtn" data-edit="${r.id}">Edit</button><button class="danger smallbtn" data-delete="${r.id}">Delete</button></div>`;el.append(left,right);$("recordList").append(el)}$("recordList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editRecord(b.dataset.edit));$("recordList").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>softDelete(b.dataset.delete));
+const deleted=records.filter(r=>r.deleted);$("binList").innerHTML=deleted.length?"":"<p class='muted'>"+tr("empty")+"</p>";for(const r of deleted){const el=document.createElement("div");el.className="record";el.innerHTML=`<div><strong>${esc(r.category||r.type)}</strong><div class="muted">${esc(r.date||"")} • ${money(r.amount)}</div></div><div class="row"><button class="secondary smallbtn" data-restore="${r.id}">${tr("restore")}</button><button class="danger smallbtn" data-hard="${r.id}">${tr("delete")}</button></div>`;$("binList").append(el)}$("binList").querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>restoreRecord(b.dataset.restore));$("binList").querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>hardDelete(b.dataset.hard));
+$("goalStatus").textContent=`${tr("budgetlabel")}: ${money(goals.budget)} • ${tr("savinglabel")}: ${money(goals.savings)}`;$("reportSummary").textContent=`${tr("income")}: ${money(inc)} | ${tr("expenses")}: ${money(exp)} | ${tr("balance")}: ${money(inc-exp)}`;$("reportHint").textContent=tr("reportHint")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function saveRecord(){const amount=Number($("amount").value);if(!(amount>0))return msg("Please enter an amount greater than zero.");const data={type:$("type").value,category:$("category").value.trim()||$("type").value,amount,date:$("date").value||new Date().toISOString().slice(0,10),note:$("note").value.trim(),deleted:false,updatedAt:serverTimestamp()};try{if(editingId)await updateDoc(doc(db,"users",currentUser.uid,"records",editingId),data);else await addDoc(userCol("records"),{...data,createdAt:serverTimestamp()});clearForm();await loadAll();msg(tr("saved"))}catch(e){msg(tr("err")+e.message)}}
+function clearForm(){editingId=null;["category","amount","note"].forEach(id=>$(id).value="");$("date").value=new Date().toISOString().slice(0,10);$("cancelEdit").classList.add("hidden")}
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;editingId=id;$("type").value=r.type;$("category").value=r.category||"";$("amount").value=r.amount;$("date").value=r.date||"";$("note").value=r.note||"";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("records").offsetTop,behavior:"smooth"})}
+async function softDelete(id){if(!confirm("Move this record to Recycle Bin?"))return;await updateDoc(doc(db,"users",currentUser.uid,"records",id),{deleted:true,updatedAt:serverTimestamp()});await loadAll()}
+async function restoreRecord(id){await updateDoc(doc(db,"users",currentUser.uid,"records",id),{deleted:false,updatedAt:serverTimestamp()});await loadAll()}
+async function hardDelete(id){if(!confirm("Permanently delete this record?"))return;await deleteDoc(doc(db,"users",currentUser.uid,"records",id));await loadAll()}
+$("signup").onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);await sendEmailVerification(c.user);msg("Account created. Please check your email to verify it.")}catch(e){msg(tr("err")+e.message)}};
+$("signin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){msg(tr("err")+e.message)}};
+$("google").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg(tr("err")+e.message)}};
+$("forgot").onclick=async()=>{try{if(!$("email").value)throw new Error("Enter your email first.");await sendPasswordResetEmail(auth,$("email").value);msg("Password reset email sent.")}catch(e){msg(tr("err")+e.message)}};
+$("logout").onclick=()=>signOut(auth);$("saveRecord").onclick=saveRecord;$("cancelEdit").onclick=clearForm;$("addOpen").onclick=()=>{showTab("records");$("category").focus()};
+$("saveGoals").onclick=async()=>{try{goals={budget:Number($("budgetAmount").value)||0,savings:Number($("savingAmount").value)||0};await setDoc(doc(db,"users",currentUser.uid,"settings","goals"),goals);render();msg(tr("saved"))}catch(e){msg(tr("err")+e.message)}};
+$("emptyBin").onclick=async()=>{if(!confirm("Permanently delete every item in Recycle Bin?"))return;for(const r of records.filter(x=>x.deleted))await deleteDoc(doc(db,"users",currentUser.uid,"records",r.id));await loadAll()};
+$("refresh").onclick=()=>loadAll().catch(e=>msg(tr("err")+e.message));
+function showTab(tab){for(const id of ["records","budget","reports","bin","settings"])$(id).classList.toggle("hidden",id!==tab);document.querySelectorAll(".tabs button").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.classList.toggle("secondary",b.dataset.tab!==tab)})}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("date").value=new Date().toISOString().slice(0,10);applyLanguage();
+onAuthStateChanged(auth,async user=>{currentUser=user;$("auth").classList.toggle("hidden",!!user);$("app").classList.toggle("hidden",!user);$("logout").classList.toggle("hidden",!user);if(user){$("signedIn").textContent=user.email||user.displayName||"";try{await loadAll()}catch(e){msg(tr("err")+e.message)}}});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
