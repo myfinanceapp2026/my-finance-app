@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<link rel="manifest" href="manifest.json">
+<title>My Finance</title>
+<style>
+:root{--green:#087f5b;--green2:#e8f5ef;--gold:#c69b35;--ink:#17231e;--muted:#66736c;--line:#e4ebe7;--bg:#f6faf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px max(16px,calc((100% - 920px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green);font-size:20px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#087f5b,#07553f);color:#f6d77c;display:grid;place-items:center;font-size:22px}
+main{max-width:920px;margin:22px auto;padding:0 14px}.panel,.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #0a49300a}
+h1,h2,h3,p{margin-top:0}h2{font-size:18px;margin-bottom:12px}h3{font-size:15px;margin-bottom:8px}
+.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{background:var(--green2);border-radius:13px;padding:13px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:19px;display:block;margin-top:5px;overflow-wrap:anywhere}
+input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid #d6e1db;border-radius:10px;background:#fff;margin:5px 0 11px;color:var(--ink)}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}button.secondary{background:#edf4f0;color:var(--green)}button.gold{background:#f5edda;color:#765715}button.danger{background:#fff0ef;color:#a52a20}button:disabled{opacity:.55}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap}.tabs button.active{background:#07553f}.hidden{display:none!important}
+.record{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.record:last-child{border:0}.amount.income{color:#087f5b}.amount.expense{color:#b54735}.smallbtn{padding:7px 9px;font-size:12px}
+#notice{padding:10px;border-radius:10px;background:#fff7df;color:#725719;margin-bottom:12px;display:none}
+
+/* Reports dashboard */
+.report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.report-month{max-width:210px}
+.report-card{border:1px solid #dfe5eb;border-radius:18px;background:#fff;padding:16px;margin:14px 0;box-shadow:0 3px 14px #1020300a}
+.report-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;margin:0 0 14px;color:#10231b}
+.report-icon{font-size:25px}
+.report-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.report-metric{border-radius:14px;padding:12px;border:1px solid transparent}
+.report-metric small{display:block;font-weight:650;font-size:13px}
+.report-metric strong{display:block;font-size:20px;margin-top:5px;overflow-wrap:anywhere}
+.report-metric.income{background:#dcfaed;border-color:#9be8cb;color:#087f5b}
+.report-metric.expense{background:#ffe1e3;border-color:#ffabb2;color:#a51f1f}
+.report-metric.balance{background:#e0f4ff;border-color:#8bd5ff;color:#123c78}
+.chart-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;min-height:225px;padding:12px 6px 0;border-bottom:2px solid #1c2638}
+.chart-bar-col{display:flex;flex-direction:column;align-items:center;justify-content:end;height:210px;gap:7px;text-align:center}
+.chart-value{font-size:13px;font-weight:750;color:#111827;overflow-wrap:anywhere}
+.chart-bar{width:min(74%,92px);min-height:3px;border-radius:9px 9px 0 0;display:block}
+.chart-bar.income{background:linear-gradient(180deg,#08ad65,#00834e)}
+.chart-bar.expense{background:linear-gradient(180deg,#ff4545,#e52424)}
+.chart-bar.balance{background:linear-gradient(180deg,#318bff,#1262df)}
+.chart-label{font-size:13px;font-weight:650;color:#182033}
+.chart-layout{display:grid;grid-template-columns:minmax(180px,1fr) minmax(170px,1fr);gap:16px;align-items:center}
+.pie{width:min(100%,220px);aspect-ratio:1;border-radius:50%;margin:auto;border:3px solid #fff;box-shadow:0 3px 10px #0001}
+.legend{display:grid;gap:10px}
+.legend-row{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center}
+.legend-dot{width:13px;height:13px;border-radius:50%}
+.legend-row small{display:block;color:#667085}
+.report-note{background:#e5f8ec;border-radius:16px;padding:15px;color:#075b3d;line-height:1.5}
+.invest-bars .chart-bar{background:linear-gradient(180deg,#a65be8,#7136c8)}
+@media(max-width:600px){.report-summary-grid{grid-template-columns:1fr}.chart-layout{grid-template-columns:1fr}.chart-bars{gap:5px}.chart-value{font-size:11px}.chart-label{font-size:12px}.report-title{font-size:18px}}
+
+@media(max-width:600px){.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header{padding:12px 14px}.stat strong{font-size:18px}}
+
+/* Loan interest calculator */
+.loan-result{background:#f0f8f4;border:1px solid #cfe8da;border-radius:13px;padding:13px;margin:12px 0}.loan-list{border-top:1px solid var(--line);margin-top:14px}.loan-item{padding:13px 0;border-bottom:1px solid var(--line)}
+/* Learning, safety and privacy-first assistant */
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.feature-card{background:#f8fbf9;border:1px solid var(--line);border-radius:14px;padding:14px}.feature-card h3{color:var(--green)}.alert-box{border-radius:12px;padding:13px;margin:12px 0;background:#fff5df;color:#755515}.tip-box{border-radius:12px;padding:13px;margin:12px 0;background:#e9f7ef;color:#075b3d}.privacy-box{background:#eef5ff;color:#183d6b;border:1px solid #d5e5ff;border-radius:12px;padding:13px;line-height:1.5}.chat-log{min-height:65px;max-height:230px;overflow:auto;background:#f8fbf9;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.chat-message{padding:8px 10px;border-radius:10px;margin:7px 0;background:#e8f5ef}.chat-message.user{background:#eaf1ff;text-align:right}@media(max-width:600px){.feature-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">₨</div><span>My Finance</span></div><div class="row"><select id="language" aria-label="Language" style="width:auto;margin:0;padding:8px"><option value="si">සිංහල</option><option value="en">English</option><option value="ta">தமிழ்</option></select><button id="logout" class="secondary hidden">Logout</button></div></header>
+<main>
+<div id="notice"></div>
+<section id="auth" class="panel">
+<h1 id="welcome">My Finance වෙත සාදරයෙන් පිළිගනිමු</h1>
+<p class="muted" id="authHint">ඔබගේ මුදල් ආරක්ෂිතව කළමනාකරණය කරන්න.</p>
+<div class="grid">
+<div><label id="emailLabel">Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+<div><label id="passwordLabel">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+</div>
+<div class="row"><button id="signup">Create account</button><button id="signin" class="secondary">Sign in</button><button id="google" class="gold">Google</button></div>
+<div class="row" style="margin-top:8px"><button id="forgot" class="secondary smallbtn">Forgot password?</button></div>
+<p class="muted" id="authNote">ගිණුමක් සාදා හෝ ඔබගේ ගිණුමට පිවිසෙන්න.</p>
+</section>
+
+<section id="app" class="hidden">
+<div class="panel">
+<div class="row between"><div><h2 id="dashboardTitle">Dashboard</h2><div class="muted" id="signedIn"></div></div><button id="addOpen">+ Add record</button></div>
+<div class="stats">
+<div class="stat"><small id="incomeText">Income</small><strong id="incomeTotal">0.00</strong></div>
+<div class="stat"><small id="expenseText">Expenses</small><strong id="expenseTotal">0.00</strong></div>
+<div class="stat"><small id="balanceText">Balance</small><strong id="balanceTotal">0.00</strong></div>
+</div>
+</div>
+<div class="tabs">
+<button class="active" data-tab="records" id="tabRecords">Records</button>
+<button class="secondary" data-tab="budget" id="tabBudget">Budget & Savings</button>
+<button class="secondary" data-tab="reports" id="tabReports">Reports</button>
+<button class="secondary" data-tab="loans" id="tabLoans">ණය පොලිය</button>
+<button class="secondary" data-tab="bin" id="tabBin">Recycle Bin</button>
+<button class="secondary" data-tab="learning" id="tabLearning">Learning & Safety</button>
+<button class="secondary" data-tab="assistant" id="tabAssistant">AI Assistant</button>
+<button class="secondary" data-tab="settings" id="tabSettings">Settings</button>
+</div>
+<section id="records" class="panel">
+<h2 id="recordsTitle">Income & Expenses</h2>
+<div class="grid">
+<div><label id="typeLabel">Type</label><select id="type"><option value="income">Income</option><option value="expense">Expense</option><option value="investment">Investment</option><option value="loan">Loan / Debt</option></select></div>
+<div><label id="categoryLabel">Category</label><input id="category" placeholder="Salary, food, travel..."></div>
+<div><label id="amountLabel">Amount</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal"></div>
+<div><label id="dateLabel">Date</label><input id="date" type="date"></div>
+</div>
+<label id="noteLabel">Note</label><input id="note" placeholder="Optional note">
+<div class="row"><button id="saveRecord">Save record</button><button id="cancelEdit" class="secondary hidden">Cancel edit</button></div>
+<div id="recordList" style="margin-top:12px"></div>
+</section>
+<section id="budget" class="panel hidden">
+<h2 id="budgetTitle">Budget & Savings</h2>
+<div class="grid">
+<div><label id="budgetLabel">Monthly budget</label><input id="budgetAmount" type="number" min="0" step="0.01"></div>
+<div><label id="savingLabel">Savings goal</label><input id="savingAmount" type="number" min="0" step="0.01"></div>
+</div>
+<button id="saveGoals">Save goals</button>
+<p class="muted" id="goalStatus"></p>
+<div id="budgetAlert" class="alert-box" role="status"></div><div id="savingsTip" class="tip-box"></div>
+</section>
+<section id="reports" class="panel hidden">
+<div class="report-head"><h2 id="reportsTitle">Reports</h2><label style="margin:0;min-width:190px"> <span id="reportMonthLabel">Month</span><input id="reportMonth" class="report-month" type="month"></label></div>
+<div class="report-card">
+ <h3 class="report-title"><span class="report-icon">📊</span><span id="monthlyReportTitle">Monthly Report</span></h3>
+ <div class="chart-layout" style="grid-template-columns:minmax(0,1.8fr) minmax(180px,1fr)">
+  <div id="monthlyBarChart" class="chart-bars"></div>
+  <div class="report-summary-grid" style="grid-template-columns:1fr">
+   <div class="report-metric income"><small id="reportIncomeLabel">Total Income</small><strong id="reportIncome">₨ 0</strong></div>
+   <div class="report-metric expense"><small id="reportExpenseLabel">Total Expenses</small><strong id="reportExpense">₨ 0</strong></div>
+   <div class="report-metric balance"><small id="reportBalanceLabel">Remaining Balance</small><strong id="reportBalance">₨ 0</strong></div>
+  </div>
+ </div>
+</div>
+<div class="report-card">
+ <h3 class="report-title"><span class="report-icon">🥧</span><span id="expenseCategoryTitle">Expenses by Category</span></h3>
+ <div class="chart-layout"><div id="expensePie" class="pie"></div><div id="expenseLegend" class="legend"></div></div>
+ <div class="report-note" style="margin-top:14px"><strong id="expenseSummaryTitle">Expense Summary</strong><p id="expenseSummary" style="margin:7px 0 0">Your category summary will appear here.</p></div>
+</div>
+<div class="report-card">
+ <h3 class="report-title"><span class="report-icon">📈</span><span id="investmentTitle">Investments Summary</span></h3>
+ <div class="chart-layout" style="grid-template-columns:minmax(0,1.5fr) minmax(170px,1fr)">
+  <div id="investmentChart" class="chart-bars invest-bars"></div>
+  <div class="report-metric" style="background:#f1e7ff;color:#34205e"><small id="totalInvestmentLabel">Total Investments</small><strong id="totalInvestment">₨ 0</strong><p id="investmentNote" style="margin:7px 0 0;font-size:13px">Investment total for selected month</p></div>
+ </div>
+</div>
+<p class="muted" id="reportHint">Totals are calculated from your saved records.</p>
+</section>
+<section id="loans" class="panel hidden">
+<h2>💳 ණය පොලිය සහ කාලය ගණනය</h2>
+<p class="muted">සරල පොලිය සහ අඩුවන ශේෂ පොලිය යන ක්‍රම දෙකෙන්ම ඇස්තමේන්තු ගණනය කරන්න. ඔබගේ ණය තොරතුරු ඔබගේ My Finance ගිණුමේ සුරැකේ.</p>
+<div class="grid">
+ <div><label for="loanName">ණය නම / ණය දුන් ආයතනය</label><input id="loanName" placeholder="උදා: බැංකු ණය"></div>
+ <div><label for="loanPrincipal">ණය මුදල (රු.)</label><input id="loanPrincipal" type="number" min="0.01" step="0.01" inputmode="decimal"></div>
+ <div><label for="loanRate">පොලී අනුපාතය (%)</label><input id="loanRate" type="number" min="0" step="0.01" inputmode="decimal"></div>
+ <div><label for="loanRatePeriod">පොලී අනුපාත කාලය</label><select id="loanRatePeriod"><option value="annual">වාර්ෂික</option><option value="monthly">මාසික</option></select></div>
+ <div><label for="loanMethod">පොලී ගණනය කිරීමේ ක්‍රමය</label><select id="loanMethod"><option value="simple">සරල පොලිය (Simple Interest)</option><option value="reducing">අඩුවන ශේෂ පොලිය (Reducing Balance)</option></select></div>
+ <div><label for="loanMonths">ණය ගෙවීමට ගතවන කාලය (මාස)</label><input id="loanMonths" type="number" min="1" step="1" value="12"></div>
+ <div><label for="loanPaid">දැනට ගෙවා ඇති මුදල (රු.)</label><input id="loanPaid" type="number" min="0" step="0.01" value="0"></div>
+ <div><label for="loanStart">ණය ආරම්භ කළ දිනය</label><input id="loanStart" type="date"></div>
+</div>
+<div class="row"><button id="loanCalculate">ගණනය කරන්න</button><button id="loanSave" class="secondary">ණය සුරකින්න</button></div>
+<div id="loanResult" class="loan-result" aria-live="polite">ණය විස්තර ඇතුළත් කර “ගණනය කරන්න” ඔබන්න.</div>
+<h3 style="margin-top:18px">පොලී අනුපාතය වෙනස් කිරීම</h3>
+<p class="muted">නව පොලී අනුපාතය සහ එය බලපැවැත්වෙන දිනය ඇතුළත් කර යාවත්කාලීන කරන්න. පෙර ගෙවීම් අගය වෙනස් නොකර නව අනුපාතය අනුව ඉදිරි ඇස්තමේන්තුව ගණනය වේ.</p>
+<div class="grid"><div><label for="loanNewRate">නව පොලී අනුපාතය (%)</label><input id="loanNewRate" type="number" min="0" step="0.01"></div><div><label for="loanNewRateDate">බලපැවැත්වෙන දිනය</label><input id="loanNewRateDate" type="date"></div></div>
+<button id="loanUpdateRate" class="secondary">පොලිය යාවත්කාලීන කරන්න</button>
+<h3 style="margin-top:18px">මගේ ණය</h3><div id="loanList" class="loan-list"><p class="muted">තවම ණය සුරැකී නැත.</p></div>
+</section>
+<section id="bin" class="panel hidden"><h2 id="binTitle">Recycle Bin</h2><div id="binList"></div><button id="emptyBin" class="danger">Empty bin</button></section>
+<section id="learning" class="panel hidden">
+<h2 id="learningTitle">Financial Learning & Safety</h2>
+<p class="muted" id="learningIntro">Simple lessons to help you manage money safely.</p>
+<div class="feature-grid">
+ <article class="feature-card"><h3 id="learnBudgetTitle">📊 Budgeting</h3><p id="learnBudgetText">Plan income and expenses before spending. Keep essential costs and savings in your monthly plan.</p></article>
+ <article class="feature-card"><h3 id="learnSavingTitle">🐷 Saving</h3><p id="learnSavingText">Set a realistic goal and save a small amount regularly. Treat savings as a planned monthly expense.</p></article>
+ <article class="feature-card"><h3 id="learnDebtTitle">💳 Loans & interest</h3><p id="learnDebtText">Check the interest rate, total repayment, fees and due dates before borrowing. Pay on time where possible.</p></article>
+ <article class="feature-card"><h3 id="learnInvestTitle">📈 Investing</h3><p id="learnInvestText">Understand risk, fees and liquidity. Avoid promises of guaranteed high returns and never invest money you cannot afford to lose.</p></article>
+</div>
+<div class="privacy-box" style="margin-top:14px"><strong id="safetyTitle">🛡️ Financial Safety</strong><p id="safetyText" style="margin:7px 0 0">Never share passwords, PINs or OTPs. Use strong unique passwords, verify links and recipients, and contact your bank through official channels if something looks suspicious.</p></div>
+</section>
+<section id="assistant" class="panel hidden">
+<h2 id="assistantTitle">My Finance AI Assistant</h2>
+<p id="assistantIntro" class="muted">Ask questions about budgeting, saving, expenses and loans.</p>
+<div class="privacy-box"><strong id="aiPrivacyTitle">Privacy boundary</strong><p id="aiPrivacyText" style="margin:7px 0 0">If enabled after secure server setup, the assistant will receive only the minimum finance-related summary from this My Finance account. It will not access your phone, photos, other apps, Google account or passwords, and it cannot edit or delete your records.</p></div>
+<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="aiConsent" type="checkbox" style="width:auto;margin:3px 0 0"><span id="aiConsentText">I agree to allow relevant My Finance financial summaries to be processed for my finance questions after the secure AI service is connected.</span></label>
+<div class="alert-box" id="aiStatus">AI service is not connected yet. No financial data is sent to an AI service from this page.</div>
+<div class="chat-log" id="chatLog" aria-live="polite"><p class="muted" id="chatPlaceholder">The secure AI chat will be available after backend setup and testing.</p></div>
+<div class="grid"><div><label id="aiQuestionLabel" for="aiQuestion">Your question</label><input id="aiQuestion" type="text" disabled placeholder="e.g. How can I reduce my expenses?"></div><div style="align-self:end"><button id="aiSend" disabled>Send question</button></div></div>
+</section>
+<section id="settings" class="panel hidden"><h2 id="settingsTitle">Settings</h2><p id="securityInfo">Your records are stored under your signed-in account. PIN / biometric locking can be added after the web app is deployed and tested on your phone.</p><button id="refresh" class="secondary">Refresh data</button></section>
+</section>
+<p class="muted" style="text-align:center;margin:25px 0">My Finance • Your money, clearly managed</p>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, setDoc, getDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyAXGiFESh99Vv7NjWj3N3c4TTNvgdnZ6Mk",
+ authDomain:"my-finance-2824b.firebaseapp.com",
+ projectId:"my-finance-2824b",
+ storageBucket:"my-finance-2824b.firebasestorage.app",
+ messagingSenderId:"59130383487",
+ appId:"1:59130383487:web:3fe29bf0396e331e75834a",
+ measurementId:"G-VY1B197TMG"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const words={
+si:{welcome:"My Finance වෙත සාදරයෙන් පිළිගනිමු",hint:"ඔබගේ මුදල් ආරක්ෂිතව කළමනාකරණය කරන්න.",email:"විද්‍යුත් තැපෑල",password:"මුරපදය",signup:"ගිණුමක් සාදන්න",signin:"පිවිසෙන්න",google:"Google මඟින්",forgot:"මුරපදය අමතකද?",authnote:"ගිණුමක් සාදා හෝ ඔබගේ ගිණුමට පිවිසෙන්න.",logout:"ඉවත් වන්න",dashboard:"සාරාංශය",income:"ආදායම්",expenses:"වියදම්",balance:"ශේෂය",add:"+ වාර්තාවක් එක් කරන්න",records:"වාර්තා",budget:"අයවැය සහ ඉතිරිකිරීම්",reports:"වාර්තා විශ්ලේෂණය",bin:"මකා දැමූ දෑ",settings:"සැකසුම්",recordstitle:"ආදායම් සහ වියදම්",type:"වර්ගය",category:"කාණ්ඩය",amount:"මුදල",date:"දිනය",note:"සටහන",save:"සුරකින්න",cancel:"අවලංගු කරන්න",budgetlabel:"මාසික අයවැය",savinglabel:"ඉතිරි කිරීමේ ඉලක්කය",savegoals:"ඉලක්ක සුරකින්න",empty:"මකා දැමූ වාර්තා නැත",security:"ඔබගේ වාර්තා ඔබගේ ගිණුම යටතේ සුරැකේ. PIN / ඇඟිලි සලකුණු ආරක්ෂාව දුරකථනයේ පරීක්ෂා කිරීමෙන් පසු එක් කළ හැක.",refresh:"දත්ත නැවත ලබාගන්න",restore:"ආපසු ගන්න",delete:"ස්ථිරව මකන්න",emptybin:"කුණු බඳුන හිස් කරන්න",saved:"සුරකින ලදී.",err:"දෝෂයක්: ",noRecords:"තවම වාර්තා නැත.",reportHint:"එකතුව ඔබගේ සුරැකි වාර්තාවලින් ගණනය වේ."},
+en:{welcome:"Welcome to My Finance",hint:"Manage your money with clarity.",email:"Email",password:"Password",signup:"Create account",signin:"Sign in",google:"Continue with Google",forgot:"Forgot password?",authnote:"Create an account or sign in.",logout:"Logout",dashboard:"Dashboard",income:"Income",expenses:"Expenses",balance:"Balance",add:"+ Add record",records:"Records",budget:"Budget & Savings",reports:"Reports",bin:"Recycle Bin",settings:"Settings",recordstitle:"Income & Expenses",type:"Type",category:"Category",amount:"Amount",date:"Date",note:"Note",save:"Save record",cancel:"Cancel",budgetlabel:"Monthly budget",savinglabel:"Savings goal",savegoals:"Save goals",empty:"No deleted records.",security:"Your records are stored under your account. PIN / biometric locking can be added after testing on your phone.",refresh:"Refresh data",restore:"Restore",delete:"Delete permanently",emptybin:"Empty bin",saved:"Saved.",err:"Error: ",noRecords:"No records yet.",reportHint:"Totals are calculated from your saved records."},
+ta:{welcome:"My Finance-க்கு வரவேற்கிறோம்",hint:"உங்கள் பணத்தை தெளிவாக நிர்வகிக்கவும்.",email:"மின்னஞ்சல்",password:"கடவுச்சொல்",signup:"கணக்கை உருவாக்கு",signin:"உள்நுழை",google:"Google மூலம் தொடர்க",forgot:"கடவுச்சொல் மறந்துவிட்டதா?",authnote:"கணக்கை உருவாக்கவும் அல்லது உள்நுழையவும்.",logout:"வெளியேறு",dashboard:"சுருக்கம்",income:"வருமானம்",expenses:"செலவுகள்",balance:"இருப்பு",add:"+ பதிவைச் சேர்",records:"பதிவுகள்",budget:"பட்ஜெட் மற்றும் சேமிப்பு",reports:"அறிக்கைகள்",bin:"மறுசுழற்சி தொட்டி",settings:"அமைப்புகள்",recordstitle:"வருமானம் மற்றும் செலவுகள்",type:"வகை",category:"பிரிவு",amount:"தொகை",date:"தேதி",note:"குறிப்பு",save:"பதிவைச் சேமி",cancel:"ரத்து",budgetlabel:"மாதாந்திர பட்ஜெட்",savinglabel:"சேமிப்பு இலக்கு",savegoals:"இலக்குகளைச் சேமி",empty:"நீக்கப்பட்ட பதிவுகள் இல்லை.",security:"உங்கள் பதிவுகள் உங்கள் கணக்கின் கீழ் சேமிக்கப்படும். தொலைபேசியில் சோதித்த பிறகு PIN / பயோமெட்ரிக் பூட்டு சேர்க்கலாம்.",refresh:"தரவைப் புதுப்பி",restore:"மீட்டமை",delete:"நிரந்தரமாக நீக்கு",emptybin:"தொட்டியை காலி செய்",saved:"சேமிக்கப்பட்டது.",err:"பிழை: ",noRecords:"இன்னும் பதிவுகள் இல்லை.",reportHint:"மொத்தம் சேமிக்கப்பட்ட பதிவுகளிலிருந்து கணக்கிடப்படுகிறது."}
+};
+let lang="si", currentUser=null, records=[], editingId=null, goals={budget:0,savings:0}, loanItems=[], selectedLoanId=null, loanEstimate=null;
+const tr=k=>words[lang][k]||words.en[k]||k;
+function msg(s){$("notice").textContent=s;$("notice").style.display="block";setTimeout(()=>$("notice").style.display="none",6000)}
+function applyLanguage(){const reportText={si:{month:"මාසය",monthly:"මාසික වාර්තාව",totalIncome:"මුළු ආදායම",totalExpenses:"මුළු වියදම",remaining:"ඉතිරි ශේෂය",byCategory:"කාණ්ඩය අනුව වියදම්",expenseSummary:"වියදම් සාරාංශය",investments:"ආයෝජන සාරාංශය",totalInvest:"මුළු ආයෝජන",income:"ආදායම",expense:"වියදම",balance:"ශේෂය",food:"ආහාර",travel:"ගමන්",other:"වෙනත්",none:"මෙම මාසයට දත්ත නැත."},en:{month:"Month",monthly:"Monthly Report",totalIncome:"Total Income",totalExpenses:"Total Expenses",remaining:"Remaining Balance",byCategory:"Expenses by Category",expenseSummary:"Expense Summary",investments:"Investments Summary",totalInvest:"Total Investments",income:"Income",expense:"Expenses",balance:"Balance",food:"Food",travel:"Travel",other:"Others",none:"No data for this month."},ta:{month:"மாதம்",monthly:"மாதாந்திர அறிக்கை",totalIncome:"மொத்த வருமானம்",totalExpenses:"மொத்த செலவுகள்",remaining:"மீதமுள்ள இருப்பு",byCategory:"வகை வாரியான செலவுகள்",expenseSummary:"செலவு சுருக்கம்",investments:"முதலீட்டு சுருக்கம்",totalInvest:"மொத்த முதலீடுகள்",income:"வருமானம்",expense:"செலவுகள்",balance:"இருப்பு",food:"உணவு",travel:"பயணம்",other:"மற்றவை",none:"இந்த மாதத்தில் தரவு இல்லை."}};const rt=k=>reportText[lang][k]||reportText.en[k];for(const [id,k] of Object.entries({reportMonthLabel:"month",monthlyReportTitle:"monthly",reportIncomeLabel:"totalIncome",reportExpenseLabel:"totalExpenses",reportBalanceLabel:"remaining",expenseCategoryTitle:"byCategory",expenseSummaryTitle:"expenseSummary",investmentTitle:"investments",totalInvestmentLabel:"totalInvest"}))$(id).textContent=rt(k);const map={welcome:"welcome",authHint:"hint",emailLabel:"email",passwordLabel:"password",signup:"signup",signin:"signin",google:"google",forgot:"forgot",authNote:"authnote",logout:"logout",dashboardTitle:"dashboard",incomeText:"income",expenseText:"expenses",balanceText:"balance",addOpen:"add",tabRecords:"records",tabBudget:"budget",tabReports:"reports",tabBin:"bin",tabLearning:"learning",tabAssistant:"assistant",tabSettings:"settings",recordsTitle:"recordstitle",typeLabel:"type",categoryLabel:"category",amountLabel:"amount",dateLabel:"date",noteLabel:"note",saveRecord:"save",cancelEdit:"cancel",budgetTitle:"budget",budgetLabel:"budgetlabel",savingLabel:"savinglabel",saveGoals:"savegoals",reportsTitle:"reports",binTitle:"bin",settingsTitle:"settings",securityInfo:"security",refresh:"refresh",emptyBin:"emptybin"};for(const [id,k] of Object.entries(map))$(id).textContent=tr(k);$("category").placeholder=lang==="si"?"වැටුප්, ආහාර, ගමන්...":"Salary, food, travel...";
+const extra={si:{tabLearning:"මුදල් දැනුම",tabAssistant:"AI සහායකයා",learningTitle:"මුදල් දැනුම සහ ආරක්ෂාව",learningIntro:"මුදල් නිවැරදිව කළමනාකරණය කිරීමට සරල උපදෙස්.",learnBudgetTitle:"📊 අයවැය",learnBudgetText:"වියදම් කිරීමට පෙර ආදායම සහ වියදම් සැලසුම් කරන්න. අත්‍යවශ්‍ය වියදම් සහ ඉතිරිකිරීම් මාසික සැලැස්මට ඇතුළත් කරන්න.",learnSavingTitle:"🐷 ඉතිරිකිරීම",learnSavingText:"සැබෑවට කළ හැකි ඉලක්කයක් තබා නිතර කුඩා මුදලක් ඉතිරි කරන්න.",learnDebtTitle:"💳 ණය සහ පොලී",learnDebtText:"ණයක් ගැනීමට පෙර පොලී අනුපාතය, මුළු ගෙවීම, ගාස්තු සහ ගෙවිය යුතු දින පරීක්ෂා කරන්න.",learnInvestTitle:"📈 ආයෝජන",learnInvestText:"අවදානම, ගාස්තු සහ මුදල් ආපසු ලබාගැනීමේ හැකියාව තේරුම් ගන්න. සහතික ඉහළ ලාභ පොරොන්දු විශ්වාස නොකරන්න.",safetyTitle:"🛡️ මුදල් ආරක්ෂාව",safetyText:"මුරපද, PIN හෝ OTP කිසිවෙකුට නොදෙන්න. සැක සහිත සබැඳි පරීක්ෂා කරන්න. බැංකුව අමතන්නේ නිල අංකයකින් පමණි.",assistantTitle:"My Finance AI සහායකයා",assistantIntro:"අයවැය, ඉතිරිකිරීම්, වියදම් සහ ණය ගැන අසන්න.",aiPrivacyTitle:"පෞද්ගලිකත්ව සීමාව",aiPrivacyText:"ආරක්ෂිත සේවාදායකය සකස් කළ පසු පමණක්, ඔබේ My Finance ගිණුමේ අවශ්‍ය අවම මුදල් සාරාංශය පමණක් AI වෙත යැවේ. දුරකථනය, ඡායාරූප, වෙනත් Apps, Google ගිණුම හෝ මුරපද වෙත ප්‍රවේශයක් නැත. වාර්තා වෙනස් කිරීමට හෝ මකා දැමීමටත් නොහැක.",aiConsentText:"ආරක්ෂිත AI සේවාව සම්බන්ධ කළ පසු මගේ මුදල් ප්‍රශ්න සඳහා අදාළ My Finance සාරාංශ භාවිතයට මම එකඟ වෙමි.",aiQuestionLabel:"ඔබේ ප්‍රශ්නය",aiSend:"යවන්න"},en:{tabLearning:"Learning",tabAssistant:"AI Assistant",learningTitle:"Financial Learning & Safety",learningIntro:"Simple lessons to help you manage money safely.",learnBudgetTitle:"📊 Budgeting",learnBudgetText:"Plan income and expenses before spending. Include essentials and savings in your monthly plan.",learnSavingTitle:"🐷 Saving",learnSavingText:"Set a realistic goal and save a small amount regularly.",learnDebtTitle:"💳 Loans & interest",learnDebtText:"Check rates, total repayment, fees and due dates before borrowing.",learnInvestTitle:"📈 Investing",learnInvestText:"Understand risk, fees and liquidity. Avoid guaranteed high-return promises.",safetyTitle:"🛡️ Financial Safety",safetyText:"Never share passwords, PINs or OTPs. Verify links and contact banks through official channels.",assistantTitle:"My Finance AI Assistant",assistantIntro:"Ask about budgeting, saving, expenses and loans.",aiPrivacyTitle:"Privacy boundary",aiPrivacyText:"After secure server setup, only the minimum relevant finance summary from this My Finance account may be sent. No access to your phone, photos, other apps, Google account or passwords. The AI cannot edit or delete records.",aiConsentText:"I agree to allow relevant My Finance summaries to be processed for my finance questions after secure AI setup.",aiQuestionLabel:"Your question",aiSend:"Send"},ta:{tabLearning:"நிதி அறிவு",tabAssistant:"AI உதவியாளர்",learningTitle:"நிதி அறிவும் பாதுகாப்பும்",learningIntro:"பணத்தை பாதுகாப்பாக நிர்வகிக்க எளிய பாடங்கள்.",learnBudgetTitle:"📊 பட்ஜெட்",learnBudgetText:"செலவுக்கு முன் வருமானம் மற்றும் செலவுகளைத் திட்டமிடுங்கள்.",learnSavingTitle:"🐷 சேமிப்பு",learnSavingText:"நடைமுறைக்கு ஏற்ற இலக்கை அமைத்து தொடர்ந்து சிறிது சேமியுங்கள்.",learnDebtTitle:"💳 கடன் மற்றும் வட்டி",learnDebtText:"கடன் பெறும் முன் வட்டி, மொத்த திருப்பிச் செலுத்தல் மற்றும் கட்டணங்களைச் சரிபார்க்கவும்.",learnInvestTitle:"📈 முதலீடு",learnInvestText:"ஆபத்து மற்றும் கட்டணங்களைப் புரிந்துகொள்ளுங்கள்; உறுதியான அதிக லாப வாக்குறுதிகளை நம்ப வேண்டாம்.",safetyTitle:"🛡️ நிதி பாதுகாப்பு",safetyText:"கடவுச்சொல், PIN அல்லது OTP பகிர வேண்டாம். வங்கியை அதிகாரப்பூர்வ வழிகளில் தொடர்புகொள்ளுங்கள்.",assistantTitle:"My Finance AI உதவியாளர்",assistantIntro:"பட்ஜெட், சேமிப்பு, செலவுகள் மற்றும் கடன் பற்றி கேளுங்கள்.",aiPrivacyTitle:"தனியுரிமை வரம்பு",aiPrivacyText:"பாதுகாப்பான சேவையகம் அமைக்கப்பட்ட பிறகு, தேவையான குறைந்தபட்ச நிதிச் சுருக்கம் மட்டுமே பயன்படுத்தப்படும். தொலைபேசி, புகைப்படங்கள், பிற Apps, Google கணக்கு அல்லது கடவுச்சொற்களுக்கு அணுகல் இல்லை. பதிவுகளை மாற்றவோ நீக்கவோ AI-க்கு முடியாது.",aiConsentText:"பாதுகாப்பான AI அமைப்புக்குப் பிறகு தொடர்புடைய My Finance சுருக்கத்தைப் பயன்படுத்த ஒப்புக்கொள்கிறேன்.",aiQuestionLabel:"உங்கள் கேள்வி",aiSend:"அனுப்பு"}}[lang];for(const [id,val] of Object.entries(extra))if($(id))$(id).textContent=val;render()}
+$("language").addEventListener("change",e=>{lang=e.target.value;applyLanguage()});
+function userCol(name){return collection(db,"users",currentUser.uid,name)}
+async function loadAll(){if(!currentUser)return;const snap=await getDocs(userCol("records"));records=snap.docs.map(d=>({id:d.id,...d.data()}));const gs=await getDoc(doc(db,"users",currentUser.uid,"settings","goals"));goals=gs.exists()?gs.data():{budget:0,savings:0};const loanSnap=await getDocs(userCol("loans"));loanItems=loanSnap.docs.map(d=>({id:d.id,...d.data()}));const privacy=await getDoc(doc(db,"users",currentUser.uid,"settings","aiPrivacy"));$("aiConsent").checked=privacy.exists()&&privacy.data().consent===true;$("budgetAmount").value=goals.budget||"";$("savingAmount").value=goals.savings||"";render()}
+function money(n){return new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0)}
+function render(){const active=records.filter(r=>!r.deleted);const inc=active.filter(r=>r.type==="income").reduce((a,r)=>a+Number(r.amount||0),0);const exp=active.filter(r=>["expense","investment","loan"].includes(r.type)).reduce((a,r)=>a+Number(r.amount||0),0);$("incomeTotal").textContent=money(inc);$("expenseTotal").textContent=money(exp);$("balanceTotal").textContent=money(inc-exp);$("recordList").innerHTML="";const list=active.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));if(!list.length)$("recordList").textContent=tr("noRecords");for(const r of list){const el=document.createElement("div");el.className="record";const left=document.createElement("div");left.innerHTML=`<strong>${esc(r.category||r.type)}</strong><div class="muted">${esc(r.date||"")} ${r.note?"• "+esc(r.note):""}</div>`;const right=document.createElement("div");right.style.textAlign="right";right.innerHTML=`<strong class="amount ${r.type==="income"?"income":"expense"}">${r.type==="income"?"+":"−"} ${money(r.amount)}</strong><div class="row" style="justify-content:flex-end;margin-top:5px"><button class="secondary smallbtn" data-edit="${r.id}">Edit</button><button class="danger smallbtn" data-delete="${r.id}">Delete</button></div>`;el.append(left,right);$("recordList").append(el)}$("recordList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editRecord(b.dataset.edit));$("recordList").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>softDelete(b.dataset.delete));
+const deleted=records.filter(r=>r.deleted);$("binList").innerHTML=deleted.length?"":"<p class='muted'>"+tr("empty")+"</p>";for(const r of deleted){const el=document.createElement("div");el.className="record";el.innerHTML=`<div><strong>${esc(r.category||r.type)}</strong><div class="muted">${esc(r.date||"")} • ${money(r.amount)}</div></div><div class="row"><button class="secondary smallbtn" data-restore="${r.id}">${tr("restore")}</button><button class="danger smallbtn" data-hard="${r.id}">${tr("delete")}</button></div>`;$("binList").append(el)}$("binList").querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>restoreRecord(b.dataset.restore));$("binList").querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>hardDelete(b.dataset.hard));
+$("goalStatus").textContent=`${tr("budgetlabel")}: ${money(goals.budget)} • ${tr("savinglabel")}: ${money(goals.savings)}`;
+const monthKey=new Date().toISOString().slice(0,7);const monthExpense=active.filter(r=>r.type==="expense"&&(r.date||"").slice(0,7)===monthKey).reduce((a,r)=>a+Number(r.amount||0),0);
+const budget=Number(goals.budget)||0;$("budgetAlert").textContent=budget>0?(monthExpense>budget?(lang==="si"?`⚠️ මාසික අයවැය ඉක්මවා ඇත. වියදම: රු. ${money(monthExpense)} / අයවැය: රු. ${money(budget)}`:lang==="ta"?`⚠️ மாத பட்ஜெட்டை மீறிவிட்டது. செலவு: ரூ. ${money(monthExpense)} / பட்ஜெட்: ரூ. ${money(budget)}`:`⚠️ Monthly budget exceeded. Expenses: Rs. ${money(monthExpense)} / Budget: Rs. ${money(budget)}`):(lang==="si"?`අයවැයෙන් භාවිතා කර ඇත්තේ ${budget?Math.round(monthExpense/budget*100):0}%යි.`:lang==="ta"?`பட்ஜெட்டில் ${budget?Math.round(monthExpense/budget*100):0}% பயன்படுத்தப்பட்டுள்ளது.`:`${budget?Math.round(monthExpense/budget*100):0}% of your monthly budget has been used.`)):(lang==="si"?"අයවැය සකසන්න; එවිට වියදම් පිළිබඳ අනතුරු ඇඟවීම් පෙන්විය හැක.":lang==="ta"?"பட்ஜெட்டை அமைக்கவும்; செலவு எச்சரிக்கைகள் காட்டப்படும்.":"Set a monthly budget to receive spending alerts.");
+$("savingsTip").textContent=lang==="si"?"💡 ඉතිරි කිරීමේ උපදෙස: ආදායම ලැබුණු විට කුඩා කොටසක් මුලින්ම ඉතිරි කර ඉතිරි මුදලට වියදම් සැලසුම් කරන්න.":lang==="ta"?"💡 சேமிப்பு குறிப்பு: வருமானம் கிடைத்தவுடன் ஒரு சிறிய தொகையை முதலில் சேமித்து, மீதியைத் திட்டமிடுங்கள்.":"💡 Savings tip: Set aside a small amount as soon as income arrives, then plan spending with what remains.";$("reportSummary").textContent=`${tr("income")}: ${money(inc)} | ${tr("expenses")}: ${money(exp)} | ${tr("balance")}: ${money(inc-exp)}`;$("reportHint").textContent=tr("reportHint");renderReports();renderLoans()}
+function renderReports(){
+ const month=$("reportMonth").value||new Date().toISOString().slice(0,7);
+ const rows=records.filter(r=>!r.deleted&&(r.date||"").slice(0,7)===month);
+ const total=(type)=>rows.filter(r=>r.type===type).reduce((a,r)=>a+Number(r.amount||0),0);
+ const inc=total("income"),exp=total("expense"),balance=inc-exp;
+ const invRows=rows.filter(r=>r.type==="investment"),inv=invRows.reduce((a,r)=>a+Number(r.amount||0),0);
+ $("reportIncome").textContent="₨ "+money(inc);$("reportExpense").textContent="₨ "+money(exp);$("reportBalance").textContent="₨ "+money(balance);$("totalInvestment").textContent="₨ "+money(inv);
+ const labels=lang==="si"?["ආදායම","වියදම","ශේෂය"]:lang==="ta"?["வருமானம்","செலவுகள்","இருப்பு"]:["Income","Expenses","Balance"];
+ const vals=[inc,exp,Math.max(0,balance)],max=Math.max(...vals,1);
+ $("monthlyBarChart").innerHTML=vals.map((v,i)=>`<div class="chart-bar-col"><div class="chart-value">₨ ${money(v)}</div><span class="chart-bar ${["income","expense","balance"][i]}" style="height:${Math.max(3,v/max*150)}px"></span><div class="chart-label">${labels[i]}</div></div>`).join("");
+ const cats={};rows.filter(r=>r.type==="expense").forEach(r=>{const c=(r.category||"Other").trim()||"Other";cats[c]=(cats[c]||0)+Number(r.amount||0)});
+ const entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]),palette=["#247cff","#ff9500","#08a34a","#9b51e0","#ef4444","#00a6a6","#d946a6"];
+ let angle=0;const stops=[];entries.forEach(([,v],i)=>{const next=angle+(exp?v/exp*100:0);stops.push(`${palette[i%palette.length]} ${angle}% ${next}%`);angle=next});
+ $("expensePie").style.background=entries.length?`conic-gradient(${stops.join(",")})`:"#e8edf0";
+ $("expenseLegend").innerHTML=entries.length?entries.map(([c,v],i)=>`<div class="legend-row"><span class="legend-dot" style="background:${palette[i%palette.length]}"></span><div>${esc(c)}<small>₨ ${money(v)}</small></div><strong>${exp?(v/exp*100).toFixed(1):0}%</strong></div>`).join(""):`<p class="muted">${lang==="si"?"මෙම මාසයේ වියදම් නැත.":lang==="ta"?"இந்த மாத செலவுகள் இல்லை.":"No expenses this month."}</p>`;
+ const top=entries[0];$("expenseSummary").textContent=top?(lang==="si"?`${top[0]} සඳහා වැඩිම වියදමක්: ₨ ${money(top[1])} (${(top[1]/exp*100).toFixed(1)}%).`:lang==="ta"?`${top[0]} அதிக செலவு: ₨ ${money(top[1])}.`:`Highest expense: ${top[0]} — ₨ ${money(top[1])} (${(top[1]/exp*100).toFixed(1)}%).`):(lang==="si"?"මෙම මාසයට දත්ත නැත.":lang==="ta"?"இந்த மாதத்தில் தரவு இல்லை.":"No data for this month.");
+ const invCats={};invRows.forEach(r=>{const c=(r.category||"Other").trim()||"Other";invCats[c]=(invCats[c]||0)+Number(r.amount||0)});
+ const invEntries=Object.entries(invCats).sort((a,b)=>b[1]-a[1]),invMax=Math.max(1,...invEntries.map(x=>x[1]));
+ $("investmentChart").innerHTML=invEntries.length?invEntries.slice(0,5).map(([c,v])=>`<div class="chart-bar-col"><div class="chart-value">₨ ${money(v)}</div><span class="chart-bar" style="height:${Math.max(3,v/invMax*125)}px"></span><div class="chart-label">${esc(c)}</div></div>`).join(""):`<p class="muted">${rt("none")}</p>`;
+ $("reportHint").textContent=tr("reportHint");
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function saveRecord(){const amount=Number($("amount").value);if(!(amount>0))return msg("Please enter an amount greater than zero.");const data={type:$("type").value,category:$("category").value.trim()||$("type").value,amount,date:$("date").value||new Date().toISOString().slice(0,10),note:$("note").value.trim(),deleted:false,updatedAt:serverTimestamp()};try{if(editingId)await updateDoc(doc(db,"users",currentUser.uid,"records",editingId),data);else await addDoc(userCol("records"),{...data,createdAt:serverTimestamp()});clearForm();await loadAll();msg(tr("saved"))}catch(e){msg(tr("err")+e.message)}}
+function clearForm(){editingId=null;["category","amount","note"].forEach(id=>$(id).value="");$("date").value=new Date().toISOString().slice(0,10);$("cancelEdit").classList.add("hidden")}
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;editingId=id;$("type").value=r.type;$("category").value=r.category||"";$("amount").value=r.amount;$("date").value=r.date||"";$("note").value=r.note||"";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("records").offsetTop,behavior:"smooth"})}
+async function softDelete(id){if(!confirm("Move this record to Recycle Bin?"))return;await updateDoc(doc(db,"users",currentUser.uid,"records",id),{deleted:true,updatedAt:serverTimestamp()});await loadAll()}
+async function restoreRecord(id){await updateDoc(doc(db,"users",currentUser.uid,"records",id),{deleted:false,updatedAt:serverTimestamp()});await loadAll()}
+async function hardDelete(id){if(!confirm("Permanently delete this record?"))return;await deleteDoc(doc(db,"users",currentUser.uid,"records",id));await loadAll()}
+$("signup").onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);await sendEmailVerification(c.user);msg("Account created. Please check your email to verify it.")}catch(e){msg(tr("err")+e.message)}};
+$("signin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){msg(tr("err")+e.message)}};
+$("google").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg(tr("err")+e.message)}};
+$("forgot").onclick=async()=>{try{if(!$("email").value)throw new Error("Enter your email first.");await sendPasswordResetEmail(auth,$("email").value);msg("Password reset email sent.")}catch(e){msg(tr("err")+e.message)}};
+$("logout").onclick=()=>signOut(auth);$("saveRecord").onclick=saveRecord;$("cancelEdit").onclick=clearForm;$("addOpen").onclick=()=>{showTab("records");$("category").focus()};
+$("saveGoals").onclick=async()=>{try{goals={budget:Number($("budgetAmount").value)||0,savings:Number($("savingAmount").value)||0};await setDoc(doc(db,"users",currentUser.uid,"settings","goals"),goals);render();msg(tr("saved"))}catch(e){msg(tr("err")+e.message)}};
+$("emptyBin").onclick=async()=>{if(!confirm("Permanently delete every item in Recycle Bin?"))return;for(const r of records.filter(x=>x.deleted))await deleteDoc(doc(db,"users",currentUser.uid,"records",r.id));await loadAll()};
+$("refresh").onclick=()=>loadAll().catch(e=>msg(tr("err")+e.message));
+$("aiConsent").addEventListener("change",async e=>{if(!currentUser){e.target.checked=false;return}try{await setDoc(doc(db,"users",currentUser.uid,"settings","aiPrivacy"),{consent:e.target.checked,updatedAt:serverTimestamp()});$("aiStatus").textContent=e.target.checked?"Consent saved. AI is still inactive until a secure backend is connected and tested. No data is sent yet.":"Consent withdrawn. AI remains inactive and no data is sent."}catch(err){e.target.checked=false;msg(tr("err")+err.message)}});
+function loanCalc(principal,rate,period,months,method){
+ const monthlyRate=period==="annual"?rate/100/12:rate/100;
+ if(method==="simple"){
+  const years=months/12;const interest=period==="annual"?principal*(rate/100)*years:principal*(rate/100)*months;
+  const total=principal+interest;return {interest,total,installment:total/months,monthlyRate};
+ }
+ const installment=monthlyRate===0?principal/months:principal*monthlyRate/(1-Math.pow(1+monthlyRate,-months));
+ const total=installment*months;return {interest:Math.max(0,total-principal),total,installment,monthlyRate};
+}
+function calculateLoan(){
+ const principal=Number($("loanPrincipal").value),rate=Number($("loanRate").value),months=Math.floor(Number($("loanMonths").value)),paid=Number($("loanPaid").value)||0,period=$("loanRatePeriod").value,method=$("loanMethod").value;
+ if(!(principal>0)||!(rate>=0)||!(months>0)){msg("ණය මුදල, පොලී අනුපාතය සහ මාස ගණන නිවැරදිව ඇතුළත් කරන්න.");return null}
+ const c=loanCalc(principal,rate,period,months,method),remaining=Math.max(0,c.total-paid);
+ loanEstimate={principal,rate,period,months,method,paid,...c,remaining};
+ const fmt=n=>"රු. "+money(n);
+ $("loanResult").innerHTML=`<div class="stats"><div class="stat"><small>මාසික වාරිකය (ඇස්තමේන්තුව)</small><strong>${fmt(c.installment)}</strong></div><div class="stat"><small>මුළු පොලිය</small><strong>${fmt(c.interest)}</strong></div><div class="stat"><small>මුළු ගෙවිය යුතු මුදල</small><strong>${fmt(c.total)}</strong></div></div><p style="margin:12px 0 0"><b>දැනට ගෙවා ඇති මුදල:</b> ${fmt(paid)}<br><b>ඉතිරි ගෙවිය යුතු මුදල:</b> ${fmt(remaining)}<br><span class="muted">${method==="simple"?"සරල පොලිය":"අඩුවන ශේෂ පොලිය"} • ${period==="annual"?"වාර්ෂික":"මාසික"} අනුපාතය</span></p>`;
+ return loanEstimate;
+}
+async function saveLoan(){if(!currentUser)return;const c=calculateLoan();if(!c)return;const data={name:$ ("loanName").value.trim()||"ණය",principal:c.principal,rate:c.rate,ratePeriod:c.period,method:c.method,months:c.months,paid:c.paid,startDate:$ ("loanStart").value||new Date().toISOString().slice(0,10),rateHistory:[{rate:c.rate,period:c.period,effectiveDate:$ ("loanStart").value||new Date().toISOString().slice(0,10)}],payments:[],createdAt:serverTimestamp(),updatedAt:serverTimestamp()};try{const ref=await addDoc(userCol("loans"),data);selectedLoanId=ref.id;await loadAll();msg("ණය විස්තර සුරැකුණා.")}catch(e){msg(tr("err")+e.message)}}
+function renderLoans(){const host=$("loanList");if(!host)return;host.innerHTML="";if(!loanItems.length){host.innerHTML="<p class='muted'>තවම ණය සුරැකී නැත.</p>";return;}loanItems.forEach(l=>{const c=loanCalc(Number(l.principal),Number(l.rate),l.ratePeriod||"annual",Number(l.months),l.method||"simple"),remaining=Math.max(0,c.total-(Number(l.paid)||0));const el=document.createElement("div");el.className="loan-item";el.innerHTML=`<div class="row between"><strong>${esc(l.name||"ණය")}</strong><button class="secondary smallbtn" data-loan="${l.id}">තෝරන්න</button></div><div class="muted">${l.method==="simple"?"සරල පොලිය":"අඩුවන ශේෂ පොලිය"} • ${l.rate}% • ${l.ratePeriod==="monthly"?"මාසික":"වාර්ෂික"} • ${l.months} මාස</div><p style="margin:6px 0">මාසික වාරිකය: <b>රු. ${money(c.installment)}</b><br>මුළු පොලිය: රු. ${money(c.interest)}<br>ගෙවා ඇති: රු. ${money(l.paid||0)} • ඉතිරිය: <b>රු. ${money(remaining)}</b></p><div class="row"><input aria-label="ගෙවූ මුදල" type="number" min="0" step="0.01" placeholder="ගෙවූ මුදල" id="pay-${l.id}" style="max-width:190px;margin:0"><button class="secondary smallbtn" data-pay="${l.id}">ගෙවීම සටහන් කරන්න</button><button class="danger smallbtn" data-loan-delete="${l.id}">මකන්න</button></div><details style="margin-top:10px"><summary>ගෙවීම් ඉතිහාසය (${(l.payments||[]).length})</summary>${(l.payments||[]).length?(l.payments||[]).map(p=>`<div class="record"><span>${esc(p.date)} • ${money(p.amount)}<div class="muted">පොලිය ${money(p.interestPaid||0)} • මුල් මුදල ${money(p.principalPaid||0)} • ඉතිරි ශේෂය ${money(p.balanceAfter??0)}</div></span></div>`).join(""):'<p class="muted">ගෙවීම් තවම නැත.</p>'}</details><details style="margin-top:8px"><summary>පොලී අනුපාත ඉතිහාසය (${(l.rateHistory||[]).length})</summary>${(l.rateHistory||[]).map(r=>`<div class="record">${esc(r.effectiveDate||'')} • ${r.rate}% (${r.period==='monthly'?'මාසික':'වාර්ෂික'})</div>`).join('')}</details>`;host.append(el)});host.querySelectorAll("[data-loan]").forEach(b=>b.onclick=()=>{const l=loanItems.find(x=>x.id===b.dataset.loan);if(!l)return;selectedLoanId=l.id;$("loanName").value=l.name||"";$("loanPrincipal").value=l.principal;$("loanRate").value=l.rate;$("loanRatePeriod").value=l.ratePeriod||"annual";$("loanMethod").value=l.method||"simple";$("loanMonths").value=l.months;$("loanPaid").value=l.paid||0;$("loanStart").value=l.startDate||"";calculateLoan()});host.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>recordLoanPayment(b.dataset.pay));host.querySelectorAll("[data-loan-delete]").forEach(b=>b.onclick=async()=>{if(!confirm("මෙම ණය වාර්තාව මකන්නද?"))return;await deleteDoc(doc(db,"users",currentUser.uid,"loans",b.dataset.loan));await loadAll()})}
+async function recordLoanPayment(id){
+ const l=loanItems.find(x=>x.id===id);if(!l)return;
+ const amount=Number($("pay-"+id).value);if(!(amount>0))return msg("ගෙවූ මුදල ඇතුළත් කරන්න.");
+ const date=prompt("ගෙවූ දිනය (YYYY-MM-DD)",new Date().toISOString().slice(0,10));if(date===null||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return msg("දිනය YYYY-MM-DD ලෙස ඇතුළත් කරන්න.");
+ const payments=Array.isArray(l.payments)?l.payments.slice():[];
+ const prev=payments.length?payments.slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1).date:(l.startDate||date);
+ const days=Math.max(0,(new Date(date+"T00:00:00")-new Date(prev+"T00:00:00"))/86400000), monthsElapsed=Math.max(days/30,1/30);
+ const rateRec=(l.rateHistory||[]).filter(r=>(r.effectiveDate||"")<=date).sort((a,b)=>(a.effectiveDate||"").localeCompare(b.effectiveDate||"")).at(-1)||{rate:l.rate||0,period:l.ratePeriod||"annual"};
+ const mr=rateRec.period==="annual"?Number(rateRec.rate)/1200:Number(rateRec.rate)/100;
+ const principalBalance=Math.max(0,Number(l.principal)-payments.reduce((a,p)=>a+Number(p.principalPaid||0),0));
+ const interestBase=l.method==="simple"?Number(l.principal):principalBalance;
+ const interestPaid=interestBase*mr*monthsElapsed, principalPaid=Math.min(principalBalance,Math.max(0,amount-interestPaid)), balanceAfter=Math.max(0,principalBalance-principalPaid);
+ payments.push({amount,date,interestPaid,principalPaid,balanceAfter,rate:rateRec.rate,period:rateRec.period||"annual",recordedAt:new Date().toISOString()});
+ const paid=payments.reduce((a,p)=>a+Number(p.amount||0),0);
+ try{await updateDoc(doc(db,"users",currentUser.uid,"loans",id),{payments,paid,updatedAt:serverTimestamp()});await loadAll();msg("ගෙවීම සහ ගෙවීම් ඉතිහාසය සුරැකුණා.")}catch(e){msg(tr("err")+e.message)}
+}
+async function updateLoanRate(){if(!currentUser||!selectedLoanId)return msg("පළමුව මගේ ණය ලැයිස්තුවෙන් ණයක් තෝරන්න.");const l=loanItems.find(x=>x.id===selectedLoanId),rate=Number($("loanNewRate").value),date=$("loanNewRateDate").value;if(!(rate>=0)||!date)return msg("නව පොලී අනුපාතය සහ දිනය ඇතුළත් කරන්න.");const history=[...(l.rateHistory||[]),{rate,period:l.ratePeriod||"annual",effectiveDate:date}];try{await updateDoc(doc(db,"users",currentUser.uid,"loans",l.id),{rate,rateHistory:history,updatedAt:serverTimestamp()});$("loanRate").value=rate;await loadAll();calculateLoan();msg("නව පොලී අනුපාතය යාවත්කාලීන කළා. නව අනුපාතය අනුව ඇස්තමේන්තුව නැවත ගණනය කර ඇත.")}catch(e){msg(tr("err")+e.message)}}
+$("loanCalculate").onclick=calculateLoan;$("loanSave").onclick=saveLoan;$("loanUpdateRate").onclick=updateLoanRate;
+function showTab(tab){for(const id of ["records","budget","reports","loans","bin","learning","assistant","settings"])$(id).classList.toggle("hidden",id!==tab);document.querySelectorAll(".tabs button").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.classList.toggle("secondary",b.dataset.tab!==tab)})}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("date").value=new Date().toISOString().slice(0,10);$("loanStart").value=new Date().toISOString().slice(0,10);$("loanNewRateDate").value=new Date().toISOString().slice(0,10);$("reportMonth").value=new Date().toISOString().slice(0,7);$("reportMonth").addEventListener("change",renderReports);applyLanguage();
+onAuthStateChanged(auth,async user=>{currentUser=user;$("auth").classList.toggle("hidden",!!user);$("app").classList.toggle("hidden",!user);$("logout").classList.toggle("hidden",!user);if(user){$("signedIn").textContent=user.email||user.displayName||"";try{await loadAll()}catch(e){msg(tr("err")+e.message)}}});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
